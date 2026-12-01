@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>var BUILD='3.0.40';(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.b&&j.b!==BUILD&&sessionStorage.getItem('rl')!==j.b){sessionStorage.setItem('rl',j.b);location.replace(location.pathname+'?v='+encodeURIComponent(j.b)+'&t='+Date.now())}}).catch(function(){})}catch(e){}})()</script>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>var BUILD='3.0.41';(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.b&&j.b!==BUILD&&sessionStorage.getItem('rl')!==j.b){sessionStorage.setItem('rl',j.b);location.replace(location.pathname+'?v='+encodeURIComponent(j.b)+'&t='+Date.now())}}).catch(function(){})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>BMF Impostor</title>
 <style>
@@ -148,6 +148,7 @@ function ls(k,v){if(v===undefined){var r=null;try{r=localStorage.getItem(k)}catc
 function pname(){return(ls('pname')||'').trim()}
 function pphoto(){return ls('pphoto')||''}
 var CID=ls('cid')||(function(){var a=new Uint32Array(2);crypto.getRandomValues(a);var x=a[0].toString(36)+a[1].toString(36);ls('cid',x);return x})();
+var SK=ls('sk')||(function(){var a=new Uint32Array(4);crypto.getRandomValues(a);var x=a[0].toString(36)+a[1].toString(36)+a[2].toString(36)+a[3].toString(36);ls('sk',x);return x})();
 function initial(n){return(n||'?').trim().charAt(0)||'?'}
 var FRM=(function(){var uid=0;
 var GR={
@@ -251,9 +252,9 @@ function evalLobby(R){
   var sig=ros.map(function(x){return x.c}).join()+'|'+mine+'|'+ros.length+'|'+LB.err+'|'+LB.conn+'|'+LB.gone+'|'+LB.slow;if(sig!==LB.sig){LB.sig=sig;draw()}}
 function startLobby(R){if(LB.code===R.code)return;stopLobby();LB.code=R.code;
   LB.st=setTimeout(function(){if(LB.code===R.code&&!LB.conn){LB.slow=true;evalLobby(R)}},6000);
-  var th=ls('pthumb')||'',me={t:'j',v:(ED==='family'?'fam':'full'),c:CID,u:accName(),f:myFont(),n:pname(),a:(th&&th.length<3600?th:myAv())+myFr()};
+  var th=ls('pthumb')||'',me={t:'j',v:(ED==='family'?'fam':'full'),c:CID,sk:SK,u:accName(),f:myFont(),n:pname(),a:(th&&th.length<3600?th:myAv())+myFr()};
   function connect(){if(LB.code!==R.code)return;
-    var es=new EventSource(topic(R.code)+'?c='+encodeURIComponent(CID));LB.es=es;
+    var es=new EventSource(topic(R.code)+'?c='+encodeURIComponent(CID)+'&k='+encodeURIComponent(SK));LB.es=es;
     es.addEventListener('open',function(){if(LB.code!==R.code)return;LB.err=false;LB.conn=true;LB.roster=[];clearTimeout(LB.pt);
       LB.pt=setTimeout(function(){if(LB.code!==R.code)return;var ros=LB.roster;if(ros.some(function(x){return x.c===CID})||ros.length>=R.n)return;
         send(R.code,me).then(function(r){if(r.status===404){LB.gone=true;evalLobby(R)}}).catch(function(){LB.err=true;evalLobby(R)})},1000);evalLobby(R)});
@@ -262,7 +263,7 @@ function startLobby(R){if(LB.code===R.code)return;stopLobby();LB.code=R.code;
   if(ls('host.'+R.code)){var hm=Object.assign({solo:ls('solo.'+R.code)||undefined,host:true,vm:ls('vm')==='game'?'game':'ext',dur:Math.min(60,Math.max(1,+(ls('dur')||3)))*60,rounds:Math.min(20,Math.max(1,+(ls('rnd')||3)))},me);
     (function mk(){if(LB.code!==R.code)return;send(R.code,hm).then(function(r){if(r.ok)connect();else if(r.status===429){LB.err=true;evalLobby(R);setTimeout(mk,4000)}else{LB.gone=true;evalLobby(R)}}).catch(function(){LB.err=true;evalLobby(R);setTimeout(mk,3000)})})()}
   else connect()}
-function leaveRoom(R){if(!cachedRoster(R)){send(R.code,{t:'l',c:CID}).catch(function(){})}stopLobby();go('')}
+function leaveRoom(R){if(!cachedRoster(R)){send(R.code,{t:'l',c:CID,sk:SK}).catch(function(){})}stopLobby();go('')}
 function profile(next){
   app.innerHTML='';var nm=pname(),ph=pphoto(),th=ls('pthumb')||'',gn=ls('pgen')||'',avId=ls('pav')||'',frN=+(ls('pfr')||'').slice(1)||0,fpn=null;if(frN&&!fxHas('k'+frN))frN=0;if(!avId||AVC.m.concat(AVC.w,AVC.f).indexOf(avId)<0){avId=avRoll(gn)}
   var t=el('div','top');t.appendChild(el('h2',0,'بروفايلي'));
@@ -415,7 +416,7 @@ function tmApply(d){if(!d||typeof d.k!=='number')return;var R=parse();if(R)fxApp
   if(d.el!==null&&d.el!==undefined&&TM.st===null)TM.st=Date.now()-d.el;
   if(d.res&&!TM.res){TM.res=d.res;if(R)applyPoints(R,d.res)}
   var np=tmPhase();if(np!==TM.ph){if(np==='talk')shown=false;TM.ph=np;draw();return}if(ch)draw();tick()}
-function tmPost(R,t,x){var o={t:t,c:CID,s:TM.fs||0};if(x)for(var k in x)o[k]=x[k];return fetch(topic(R.code),{method:'POST',body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(TM.code===R.code)tmApply(d);return d}).catch(function(){})}
+function tmPost(R,t,x){var o={t:t,c:CID,sk:SK,s:TM.fs||0};if(x)for(var k in x)o[k]=x[k];return fetch(topic(R.code),{method:'POST',body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(TM.code===R.code)tmApply(d);return d}).catch(function(){})}
 function tmLoop(R){var q=parse();if(!q||TM.code!==R.code||q.code!==R.code){TM.pl=null;return}
   tmPost(R,'state').then(function(){if(TM.code!==R.code)return;TM.pl=setTimeout(function(){tmLoop(R)},(TM.ph==='ready'||TM.ph==='cd')?700:(TM.vm==='game'?1000:2000))})}
 function tmInit(R){if(TM.code===R.code)return;clearTimeout(TM.pl);clearInterval(TM.iv);
@@ -424,7 +425,7 @@ function tmInit(R){if(TM.code===R.code)return;clearTimeout(TM.pl);clearInterval(
 function tmSeen(R){tmPost(R,'seen')}
 var VC={on:false,mic:true,spk:true,stream:null,peers:{},t:null,err:'',n:0};
 var ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
-function vpost(R,t,x){if(!R)return Promise.resolve(null);var o={t:t,c:CID};if(x)for(var k in x)o[k]=x[k];return fetch(topic(R.code),{method:'POST',body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;return r.json().catch(function(){return{}})}).catch(function(){return null})}
+function vpost(R,t,x){if(!R)return Promise.resolve(null);var o={t:t,c:CID,sk:SK};if(x)for(var k in x)o[k]=x[k];return fetch(topic(R.code),{method:'POST',body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;return r.json().catch(function(){return{}})}).catch(function(){return null})}
 function vsig(id,obj){vpost(parse(),'sig',{to:id,d:JSON.stringify(obj)})}
 function vcPeer(id,fresh){if(fresh&&VC.peers[id]){try{VC.peers[id].pc.close()}catch(e){}delete VC.peers[id]}
   if(VC.peers[id])return VC.peers[id];var pc=new RTCPeerConnection({iceServers:ICE}),o={pc:pc,au:null,q:[]};VC.peers[id]=o;
@@ -508,7 +509,7 @@ function impModal(R,ros,WL){
   p.appendChild(el('h3',0,'متأكدين؟'));p.appendChild(el('p','sub','هيظهر مين الإمبوستر والكلمة الحقيقية للكل.'));
   var y=el('button','btn red','اكشف'),n=el('button','ghost','لأ');n.onclick=closeModal;
   y.onclick=function(){vib(100);y.disabled=true;
-    fetch(topic(R.code),{method:'POST',body:JSON.stringify({t:'reveal',c:CID})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    fetch(topic(R.code),{method:'POST',body:JSON.stringify({t:'reveal',c:CID,sk:SK})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
       var ix=ros.findIndex(function(x){return x.c===d.imp}),iu=ros[ix]||{n:'?',a:''},word=WL[d.r%WL.length];
       beep(440,.4);p.innerHTML='';p.appendChild(el('div','sec','الإمبوستر هو'));var iv=avEl(iu.n,iu.a,ix<0?0:ix,84);iv.style.margin='0 auto';p.appendChild(iv);var w=el('div','code',iu.n);w.style.fontSize='40px';w.style.letterSpacing='0';p.appendChild(w);p.appendChild(el('p','sub','الكلمة كانت: '+wordParts(word).t));REV[R.code]=1;var c=el('button','btn','تمام');c.onclick=function(){closeModal();draw()};p.appendChild(c)
     }).catch(function(){y.disabled=false;p.insertBefore(el('p','err','مقدرتش أجيب النتيجة. اتأكد من النت وجرب تاني.'),y)})};
@@ -532,7 +533,7 @@ function confirmHome(){var m=el('div','modal');m.setAttribute('role','dialog');m
 function againPick(R,ng){var m=el('div','modal');m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');var p=el('div','panel');
   p.appendChild(el('h3',0,ng?'لعبة جديدة بنفس الناس':'الجولة الجاية'));p.appendChild(el('p','sub','كله هيدخل لوحده من غير دعوة. اختار القسم:'));
   var err=el('div','err');
-  function start(i){fetch(topic(R.code),{method:'POST',body:JSON.stringify({t:'again',c:CID,cat:i+1,ng:ng?1:0})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){closeModal();tmApply(d)}).catch(function(){err.textContent='مقدرتش أبدأ الجولة. اتأكد من النت وجرب تاني.'})}
+  function start(i){fetch(topic(R.code),{method:'POST',body:JSON.stringify({t:'again',c:CID,sk:SK,cat:i+1,ng:ng?1:0})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){closeModal();tmApply(d)}).catch(function(){err.textContent='مقدرتش أبدأ الجولة. اتأكد من النت وجرب تاني.'})}
   var order=[R.c];CATS.forEach(function(_,i){if(i!==R.c)order.push(i)});
   order.forEach(function(i){var b=el('button',i===R.c?'btn':'ghost',CATS[i][0]+(i===R.c?' (نفس القسم)':''));
     b.onclick=function(){start(i)};p.appendChild(b)});
