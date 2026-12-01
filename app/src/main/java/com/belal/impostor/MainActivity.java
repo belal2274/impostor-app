@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
     s.setAllowFileAccess(false); s.setSupportZoom(false); s.setMediaPlaybackRequiresUserGesture(false);
     w.setWebViewClient(new WebViewClient());
+    w.addJavascriptInterface(new Object() { @android.webkit.JavascriptInterface public void share(final String t) { runOnUiThread(() -> { try { Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, t); startActivity(Intent.createChooser(i, "ابعت الدعوة")); } catch (Exception e) { } }); } }, "BMFShare");
     w.setWebChromeClient(new WebChromeClient() {
       @Override public void onPermissionRequest(final PermissionRequest r) {
         runOnUiThread(() -> {
