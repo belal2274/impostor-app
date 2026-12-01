@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>var BUILD='3.0.39';(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.b&&j.b!==BUILD&&sessionStorage.getItem('rl')!==j.b){sessionStorage.setItem('rl',j.b);location.replace(location.pathname+'?v='+encodeURIComponent(j.b)+'&t='+Date.now())}}).catch(function(){})}catch(e){}})()</script>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>var BUILD='3.0.40';(function(){try{if(!/github\.io$/.test(location.hostname))return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.b&&j.b!==BUILD&&sessionStorage.getItem('rl')!==j.b){sessionStorage.setItem('rl',j.b);location.replace(location.pathname+'?v='+encodeURIComponent(j.b)+'&t='+Date.now())}}).catch(function(){})}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>BMF Impostor Family</title>
 <style>
@@ -324,7 +324,12 @@ function html(t,c,x){var e=el(t,c);e.innerHTML=x;return e}
 function grad(i){return 'linear-gradient(135deg,'+COL[i][0]+','+COL[i][1]+')'}
 function parse(){var m=/^#(\d)(\d)(\d{3})$/.exec(location.hash);if(!m)return null;var c=+m[1]-1,n=+m[2];if(c<0||c>=CATS.length||n<(accName()==='belal'?1:2))return null;return{c:c,n:n,code:m[1]+m[2]+m[3]}}
 function go(hash){if(!hash&&typeof VC!=='undefined'&&VC.on)vcStop();if(!hash&&TM.code){clearTimeout(TM.pl);clearInterval(TM.iv);TM.code=null;TM.pl=null}shown=false;screen='home';location.hash=hash;if(!hash)history.replaceState(null,'',location.pathname);draw()}
-function wordParts(w){var m=/^(\S+)\s+(.+)$/.exec(w);if(m&&!/[\u0600-\u06FFA-Za-z]/.test(m[1]))return{e:m[1],t:m[2]};return{e:((window.CATALOG&&CATALOG.wordIcons)||{})[w]||null,t:w}} function codeCard(R){var p=el('div','panel');p.appendChild(el('div','sec','رقم الروم، قوله للباقي'));p.appendChild(el('div','code',R.code));return p}
+function wordParts(w){var m=/^(\S+)\s+(.+)$/.exec(w);if(m&&!/[\u0600-\u06FFA-Za-z]/.test(m[1]))return{e:m[1],t:m[2]};return{e:((window.CATALOG&&CATALOG.wordIcons)||{})[w]||null,t:w}} function roomLink(R){return 'https://belal2274.github.io/impostor-app/'+(ED==='family'?'family/':'')+'#'+R.code}
+function codeCard(R){var p=el('div','panel');p.appendChild(el('div','sec','رقم الروم، قوله للباقي'));p.appendChild(el('div','code',R.code));
+  var msg='تعالى العب معايا BMF Impostor. رقم الروم: '+R.code+'\n'+roomLink(R),row=el('div');row.style.cssText='display:flex;gap:8px;margin-top:10px';
+  var sb=el('button','btn','ابعت دعوة');sb.style.cssText+=';flex:1;white-space:nowrap;padding:0 8px';sb.onclick=function(){vib(20);if(window.BMFShare){BMFShare.share(msg)}else if(navigator.share){navigator.share({title:'BMF Impostor',text:msg}).catch(function(){})}else{try{window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}catch(e){}}};
+  var cb=el('button','ghost','نسخ اللينك');cb.style.flex='1';cb.onclick=function(){vib(15);try{navigator.clipboard.writeText(roomLink(R));cb.textContent='اتنسخ ✓'}catch(e){cb.textContent=roomLink(R)}};
+  row.appendChild(sb);row.appendChild(cb);p.appendChild(row);return p}
 function closeModal(){ov.innerHTML=''}
 function pickCat(i){vib();countPick(i)}
 function toggle(key,label){var r=el('div','sw');r.appendChild(el('span',0,label));var b=el('button','tg'+(ls(key)==='0'?'':' on'));b.onclick=function(){ls(key,ls(key)==='0'?'1':'0');b.className='tg'+(ls(key)==='0'?'':' on');vib();beep(660,.1)};r.appendChild(b);return r}
@@ -788,8 +793,13 @@ function offFrame(i){var p=OFF.players[i],own=[];for(var k=1;k<=FRM.n;k++)if(fxH
  var m=el('div','modal'),pn=el('div','panel');pn.appendChild(el('h3',0,'اختار الإطار'));var g=el('div','offavg');
  [0].concat(own).forEach(function(k){var b=el('button','offav');b.appendChild(avEl(p.n,(p.a?'e:'+p.a:'')+(k?'~k'+k:''),0,44));b.onclick=function(){p.fr=k;p.fc=1;m.remove();draw()};g.appendChild(b)});
  pn.appendChild(g);var x=el('button','ghost','بدون إطار');x.onclick=function(){p.fr=0;p.fc=1;m.remove();draw()};pn.appendChild(x);m.appendChild(pn);document.body.appendChild(m)}
+function offPickImp(P){var ids=P.map(function(p){return p.n}),h=[];try{h=JSON.parse(localStorage.getItem('impH')||'[]')}catch(e){}h=(h||[]).filter(function(x){return ids.indexOf(x)>=0}).slice(-10);
+ var last=h.length?h[h.length-1]:null,st=0;for(var i=h.length-1;i>=0&&h[i]===last;i--)st++;
+ var w=ids.map(function(id){var c=h.filter(function(x){return x===id}).length,x=1/Math.pow(1+c,1.5);if(id===last)x=st>=2?0:x*0.2;return x}),tot=w.reduce(function(a,b){return a+b},0),k=ids.length-1;
+ if(!(tot>0))k=Math.floor(Math.random()*ids.length);else{var r=Math.random()*tot;for(var j=0;j<ids.length;j++){r-=w[j];if(r<0){k=j;break}}}
+ try{var all=[];try{all=JSON.parse(localStorage.getItem('impH')||'[]')||[]}catch(e){}all.push(ids[k]);localStorage.setItem('impH',JSON.stringify(all.slice(-12)))}catch(e){}return k}
 function offRound(){OFF.round++;var P=OFF.players,WL=offWL();
- OFF.imp=Math.floor(Math.random()*P.length);OFF.word=WL[Math.floor(Math.random()*WL.length)];
+ OFF.imp=offPickImp(P);OFF.word=WL[Math.floor(Math.random()*WL.length)];
  OFF.order=offShuf(P.map(function(_,i){return i}));OFF.ri=0;OFF.reveal=false;OFF.ph='pass';OFF.after='reveal';OFF.asked={};OFF.votes={};OFF.pk=null;OFF.pi=0;OFF.res=null;OFF.opts=null;OFF.pend=OFF.order[0];draw()}
 function offPass(who,sub,cb){var p=OFF.players[who];var c=el('div','panel offpass');c.appendChild(el('p','sub',sub||'سلّم الجوال لـ'));var a=offAv(p,who,96);a.style.margin='0 auto';c.appendChild(a);var h=el('h1',0,p.n);h.style.cssText+=';overflow-wrap:anywhere;font-size:clamp(26px,9vw,40px)';c.appendChild(h);
  var b=el('button','btn','التالي');b.onclick=cb;c.appendChild(b);app.appendChild(c)}
