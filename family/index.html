@@ -411,7 +411,7 @@ function accFlush(){var u=accName(),tk=ls('acc_t');if(!u||!tk)return;var q=[];tr
 function applyPoints(R,res){var rid=R.code+'-'+res.round+'-'+(res.at%100000),key='pa.'+rid;if(ls(key))return;ls(key,'1');var dd=res.d[CID]||0,bb=(res.win&&res.win.indexOf(CID)>=0)?(res.bonus||0):0;var bal=(+ls('pts')||0)+dd;if(bal<0){bal=0;TM.reset=true}bal+=bb;ls('pts',bal);if(accName()){var q=[];try{q=JSON.parse(ls('pq')||'[]')}catch(e){}q.push({rid:rid,d:dd,b:bb,code:R.code,round:res.round});ls('pq',JSON.stringify(q));accFlush()}}
 function tmApply(d){if(!d||typeof d.k!=='number')return;var R=parse();if(R)fxApply(d,R);if(d.sw&&R){try{var so=JSON.parse(ls('ros.'+R.code)||'null');if(so&&so.r){var sch=false;so.r=so.r.map(function(x){if(x.c===d.sw.o){sch=true;return{v:d.sw.v,c:d.sw.c,n:d.sw.n||'?',a:cleanA(String(d.sw.a||'')),f:(NFI[d.sw.f]?d.sw.f:'')}}return x});if(sch){ls('ros.'+R.code,JSON.stringify(so));setTimeout(draw,0)}}}catch(e){}}
   if(d.nx&&d.nx!==TM.code){var nc=d.nx;clearTimeout(TM.pl);TM.pl=null;clearInterval(TM.iv);vib(120);beep(660,.2);go(nc);return}
-  var sig=[d.k,d.rd,d.vt,d.mine,d.rm,d.round,d.rounds,d.lead,d.tk?d.tk.ph+d.tk.a+d.tk.t+d.tk.pv+'/'+d.tk.nq+'/'+d.tk.cyc:'',d.qr,d.qm,d.qa,d.vm,(d.g2&&d.g2.opts?'o':'')+(d.g2&&d.g2.gw!=null?'g':'')].join();var ch=sig!==TM.sig;TM.sig=sig;
+  var sig=[d.k,d.rd,d.vt,d.mine,d.rm,d.round,d.rounds,d.lead,d.tk?d.tk.ph+d.tk.a+d.tk.t+d.tk.pv+'/'+d.tk.nq+'/'+d.tk.cyc:'',d.qr,d.qm,d.qa,d.vm,(d.g2&&d.g2.opts?'o':'')+(d.g2&&d.g2.gw!=null?'g'+Math.ceil(d.g2.gw/5000):'')].join();var ch=sig!==TM.sig;TM.sig=sig;
   TM.k=d.k;TM.n=d.n;if(d.dur)TM.dur=d.dur;if(d.vm)TM.vm=d.vm;TM.tk=d.tk||null;if(d.rv!==null&&d.rv!==undefined)TM.rvEnd=Date.now()+d.rv;if(d.tk)TM.tkEnd=Date.now()+d.tk.u;talkGate();TM.rd=d.rd;TM.rm=!!d.rm;TM.qr=d.qr||0;TM.qm=!!d.qm;TM.qa=(d.qa===undefined?true:!!d.qa);TM.vt=d.vt;TM.g2=d.g2||null;TM.mine=d.mine;TM.round=d.round;TM.rounds=d.rounds;TM.lead=d.lead;
   if(d.ca!==null&&d.ca!==undefined&&TM.endCd===null)TM.endCd=Date.now()+d.ca;
   if(d.el!==null&&d.el!==undefined&&TM.st===null)TM.st=Date.now()-d.el;
@@ -697,13 +697,13 @@ function draw0(){
           var eb=el('button','ghost','جاهز أخمّن دلوقتي');eb.onclick=function(){TM.early=true;draw()};gp.appendChild(eb)}
         else if(!g2.opts){gp.appendChild(el('p','sub','لحظة، بجهّز الاختيارات...'))}
         else{
-          gp.appendChild(el('p','sub',(gph?'التصويت خلص. ':'')+'اختار الكلمة اللي تفتكر إنها الصح. اختيار واحد بس. صح '+pw+'، غلط -2.'));
+          gp.appendChild(el('p','sub',(gph?(R.n===2?'الوقت خلص. ':'التصويت خلص. '):'')+'اختار الكلمة اللي تفتكر إنها الصح. اختيار واحد بس. صح '+pw+'، غلط -2.'));
           var grid=el('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px';var chosen=-1,btns=[];
           var ob=el('button','btn','أكّد اختياري');ob.disabled=true;
           g2.opts.forEach(function(w,ix){var b=el('button','ghost',w);b.style.cssText+=';min-height:52px;padding:6px 8px;font-size:15px;line-height:1.25;overflow-wrap:anywhere';b.onclick=function(){chosen=ix;btns.forEach(function(x,j){x.className=j===ix?'btn':'ghost'});ob.disabled=false;vib(15)};btns.push(b);grid.appendChild(b)});
           gp.appendChild(grid);ob.onclick=function(){if(chosen<0)return;ob.disabled=true;vib(40);tmPost(R,'pick',{i:chosen})};gp.appendChild(ob)}}
       else{
-        if(gph){gp.appendChild(el('div','sec','🎯 آخر فرصة للإمبوستر'));gp.appendChild(el('p','sub','التصويت خلص. الإمبوستر بيختار الكلمة من 10 اختيارات. النتيجة هتظهر بعد اختياره.'))}
+        if(gph){gp.appendChild(el('div','sec','🎯 آخر فرصة للإمبوستر'));gp.appendChild(el('p','sub',(R.n===2?'الوقت خلص. ':'التصويت خلص. ')+'الإمبوستر بيختار الكلمة من 10 اختيارات. النتيجة هتظهر بعد اختياره أو خلال '+Math.max(1,Math.ceil((g2.gw||0)/1000))+' ثانية.'))}
         else{gp.appendChild(el('div','sec','🎯 '+oth.n+' هو الإمبوستر'));
         gp.appendChild(el('p','sub','هو مش عارف الكلمة. وصفله الحاجة من غير ما تقولها، ولو سألك جاوبه بس من غير ما تقول الكلمة. في الآخر هيختار الكلمة من 10 اختيارات (بنجهزهم أوتوماتيك). لو صح بياخد +5، ولو غلط بتتخصم منه 2.'))}}
       app.appendChild(gp);
